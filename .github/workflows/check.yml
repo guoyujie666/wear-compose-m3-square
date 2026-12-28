@@ -1,0 +1,25 @@
+name: Check library
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-37.1" "build-tools;37.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon :indicator:testDebugUnitTest :indicator:assembleRelease :sample:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: square-indicators
+          path: |
+            indicator/build/outputs/aar/*-release.aar
+            sample/build/outputs/apk/debug/*.apk

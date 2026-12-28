@@ -1,0 +1,14 @@
+wear-compose-m3-square
+Independent Wear Compose UI library. Not an AndroidX or Google project.
+
+Portions of ScrollAdapters.kt, AdaptiveScrollIndicator.kt, PagesState.kt and
+AdaptivePageIndicator.kt are adapted from AndroidX Wear Compose Material 3.
+Copyright 2023–2024 The Android Open Source Project.
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+Source basis: Google Maven, androidx.wear.compose:compose-material3:1.0.0-alpha33,
+androidx/wear/compose/material3/{ScrollIndicator,PageIndicator}.kt. Modifications:
+standalone package; public-state overloads; viewport-aware square sizing;
+bounded canvas and RTL/orientation positioning; one/empty page handling;
+six-dot interpolation and selected capsule; delegation to native modern M3 on
+round screens. See UPSTREAM.md for upstream revision and exact fingerprints.
