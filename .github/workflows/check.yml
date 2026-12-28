@@ -13,8 +13,37 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-37.1" "build-tools;37.0.0"
+      # The hosted runner already has an SDK. setup-android@v3 tries to install
+      # the obsolete `tools` package, which current SDK repositories do not offer.
+      - name: Install Android SDK platform and build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_ROOT" || ! -d "$SDK_ROOT" ]]; then
+            echo "::error::Android SDK directory not found on runner"
+            exit 1
+          fi
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMANAGER" ]]; then
+            SDKMANAGER="$(command -v sdkmanager || true)"
+          fi
+          if [[ -z "$SDKMANAGER" ]]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -1)"
+          fi
+          if [[ ! -x "$SDKMANAGER" ]]; then
+            echo "::error::Android sdkmanager not found on runner"
+            exit 1
+          fi
+          # Accept only licenses needed by these requested packages. Ignore a
+          # normal SIGPIPE from yes, but preserve sdkmanager's exit status.
+          (
+            set +o pipefail
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+              "platforms;android-37.1" "build-tools;37.0.0"
+          )
+          test -f "$SDK_ROOT/platforms/android-37.1/android.jar"
+          test -x "$SDK_ROOT/build-tools/37.0.0/aapt2"
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew --no-daemon :indicator:testDebugUnitTest :indicator:assembleRelease :sample:assembleDebug
       - uses: actions/upload-artifact@v4
