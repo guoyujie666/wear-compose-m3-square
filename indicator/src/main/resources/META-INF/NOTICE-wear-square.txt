@@ -12,3 +12,8 @@ standalone package; public-state overloads; viewport-aware square sizing;
 bounded canvas and RTL/orientation positioning; one/empty page handling;
 six-dot interpolation and selected capsule; delegation to native modern M3 on
 round screens. See UPSTREAM.md for upstream revision and exact fingerprints.
+
+ExpressiveScrollIndicator.kt is additionally adapted from the three-segment
+curved ScrollIndicator.kt in AndroidX Wear Compose M3 1.7.2, Copyright 2024
+The Android Open Source Project, licensed under Apache 2.0. Its segmented
+geometry is translated to a standalone straight track, with round delegation.

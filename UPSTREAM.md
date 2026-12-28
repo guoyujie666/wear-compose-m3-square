@@ -19,3 +19,14 @@ state window and stretch/shrink phases, are forward-ported. We did **not** fork
 the old curved renderers, AndroidX internals, M2, or the M3 theme. Dark/light
 roles and the round implementation come from the consumer's installed M3.
 Original license is retained in the source tree and in the AAR.
+
+## Expressive flat extension (0.1.1)
+
+The opt-in Expressive renderer adapts the three-segment geometry in Google Maven
+[Wear Compose M3 1.7.2 sources](https://dl.google.com/dl/android/maven2/androidx/wear/compose/compose-material3/1.7.2/compose-material3-1.7.2-sources.jar),
+`ScrollIndicator.kt` functions `drawCurvedIndicatorSegment` and
+`drawCurvedIndicator`. Source JAR SHA-256: `9f14e236592d47bff4b5df8b337aa583212532c1e705f00d6dd892d67dbd4bf3`.
+The angular partition, round caps, stroke+gap inset, and
+fading small circles are translated into linear coordinates with bounds protection.
+The state adapters, theme defaults, and native round delegation are reused.
+This is not a restored official flat variant from 1.7.2.

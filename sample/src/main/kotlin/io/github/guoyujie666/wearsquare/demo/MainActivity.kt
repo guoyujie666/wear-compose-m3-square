@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
 private fun IndicatorDemo() {
     val pager = rememberPagerState { 12 }
     var shapeIndex by rememberSaveable { mutableIntStateOf(0) }
+    var expressive by rememberSaveable { mutableStateOf(true) }
     val shape = ScreenShape.entries[shapeIndex]
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize().background(colors.background)) {
@@ -37,20 +38,34 @@ private fun IndicatorDemo() {
             val list = rememberLazyListState()
             Box(Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), state = list,
-                    contentPadding = PaddingValues(horizontal = 28.dp, vertical = 34.dp),
+                    contentPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 52.dp, bottom = 34.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     item { Text("Page ${p + 1} / 12", color = colors.onBackground) }
-                    item {
-                        Text("Shape: ${shape.name} ›", Modifier
-                            .background(colors.primaryContainer, RoundedCornerShape(12.dp))
-                            .clickable { shapeIndex = (shapeIndex + 1) % ScreenShape.entries.size }
-                            .padding(8.dp), color = colors.onPrimaryContainer)
-                    }
                     items(65) { i -> Text("Row ${i + 1}", Modifier.padding(6.dp), color = colors.onBackground) }
                 }
-                AdaptiveScrollIndicator(list, shape = shape)
+                if (expressive) ExpressiveScrollIndicator(list, shape = shape)
+                else AdaptiveScrollIndicator(list, shape = shape)
             }
         }
         AdaptiveHorizontalPageIndicator(pager, shape = shape)
+        // Keep the comparison switch reachable while the list remains scrolled.
+        Row(
+            Modifier.align(Alignment.TopCenter).padding(top = 12.dp)
+                .background(colors.background, RoundedCornerShape(16.dp)).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(if (shape == ScreenShape.Rectangular) "Square" else shape.name, Modifier
+                .background(colors.primaryContainer, RoundedCornerShape(12.dp))
+                .clickable { shapeIndex = (shapeIndex + 1) % ScreenShape.entries.size }
+                .padding(horizontal = 9.dp, vertical = 6.dp),
+                color = colors.onPrimaryContainer,
+                style = MaterialTheme.typography.labelSmall)
+            Text(if (expressive) "Expressive" else "Legacy", Modifier
+                .background(colors.primaryContainer, RoundedCornerShape(12.dp))
+                .clickable { expressive = !expressive }
+                .padding(horizontal = 9.dp, vertical = 6.dp),
+                color = colors.onPrimaryContainer,
+                style = MaterialTheme.typography.labelSmall)
+        }
     }
 }

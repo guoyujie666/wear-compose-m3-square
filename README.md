@@ -1,20 +1,49 @@
 # wear-compose-m3-square
 
-给方形和矩形手表恢复 **Wear Compose Material 3 滚动指示器与分页指示器**。独立 Android 库，不依赖 LX Music，不调用 M2，也不模拟进度。在圆屏上使用当前 AndroidX 原生组件。本项目并非 Google 或 AndroidX 官方组件库。
+English | [简体中文](README.zh-CN.md)
 
-**Why?** Wear M3 removed its non-round renderers after 1.0.0-alpha33. This library ports the flat branches forward, not the whole old UI toolkit. Four scroll state adapters and both Wear pager orientations use real layout and pager state. See [upstream provenance](UPSTREAM.md).
+Restore **Wear Compose Material 3 scroll and page indicators** for square and rectangular watches. This independent Android library uses actual scroll and pager state, does not depend on Material 2, and delegates to current native AndroidX indicators on round devices. It is not an official Google or AndroidX library.
 
-| 场景 / Component | 支持 |
+Wear Compose M3 removed its non-round renderers after 1.0.0-alpha33. This project forward-ports the flat branches rather than the entire old UI toolkit. See [upstream provenance](UPSTREAM.md).
+
+## Features
+
+| Component | Support |
 |---|---|
-| 垂直滚动 | `ScrollState`、`LazyListState`、`ScalingLazyListState`、`TransformingLazyColumnState` |
-| 分页 | Wear Foundation `PagerState`；水平分页在底部，垂直分页在侧边 |
-| 形状 | `ScreenShape.Auto` 读取系统圆屏标记；可强制 `Round` / `Rectangular`（预览或系统误报时有用） |
-| 主题和方向 | 采用调用方 Wear M3 的颜色；支持自定义颜色、横向 RTL 镜像、纵向 RTL 换边与反向列表 |
-| 适用范围 | 整页提示，不是可拖动滚动条；不接管表冠、触摸、朗读或页面导航 |
+| Vertical scrolling | `ScrollState`, `LazyListState`, `ScalingLazyListState`, `TransformingLazyColumnState` |
+| Paging | Wear Foundation `PagerState`; horizontal pager indicator at the bottom, vertical pager indicator at the side |
+| Screen shape | `ScreenShape.Auto` reads the system's round-screen flag; override with `Round` or `Rectangular` for previews or incorrect device configurations |
+| Theme and direction | Uses the caller's Wear M3 theme colors; supports custom colors, horizontal RTL mirroring, placement on the logical end edge in RTL, and reversed lists |
+| Scope | Decorative full-parent indicators, not draggable scrollbars; no interception of rotary input, touch, accessibility actions, or navigation |
 
-### 接入 / Use
+## Installation
 
-未发布 Maven 坐标。**推荐直接复制 `indicator/` 模块**，在自己的 `settings.gradle.kts` 中 `include(":indicator")`，在 app 中 `implementation(project(":indicator"))`。该模块需要 AGP 的内置 Kotlin 与 Compose 编译插件；版本见根 build 文件。当作本地 AAR 时 Gradle 不会自动读取传递依赖，需显式添加 Wear Compose M3、Foundation **1.7.2** 与兼容的 Compose Foundation（本项目用 BOM **2026.12.00**）。库的最低 API 为 **26**。
+The library has not been published to Maven. **Recommended:** copy the `indicator/` module into your project, add `include(":indicator")` to `settings.gradle.kts`, and add `implementation(project(":indicator"))` to your app dependencies. The module uses AGP's built-in Kotlin and the Compose compiler plugin. Match the versions in the root build file.
+
+For a local AAR, add the file and explicitly declare its transitive dependencies:
+
+```kotlin
+dependencies {
+    implementation(files("libs/wear-compose-m3-square-0.1.1.aar"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.wear.compose:compose-foundation:1.7.2")
+    implementation("androidx.wear.compose:compose-material3:1.7.2")
+}
+```
+
+Minimum Android API: **26**. The reference build uses Wear Compose **1.7.2** and the Compose BOM **2026.12.00**. Compatibility with other versions has not been established.
+
+
+Planned Maven Central coordinates: `io.github.guoyujie666:wear-compose-m3-square:0.1.1`.
+Once Central publication is verified, the Maven dependency will be:
+```kotlin
+implementation("io.github.guoyujie666:wear-compose-m3-square:0.1.1")
+```
+Until then, use the local module or AAR described above. Maintainer instructions
+for local staging and manual upload are in [PUBLISHING.md](PUBLISHING.md).
+
+## Usage
 
 ```kotlin
 import io.github.guoyujie666.wearsquare.AdaptiveScrollIndicator
@@ -38,20 +67,42 @@ Box(Modifier.fillMaxSize()) {
 }
 ```
 
-For a vertical pager, use `AdaptiveVerticalPageIndicator(pager)`. The indicator modifier sizes the **overlay**, not the stroke. Supply a bounded parent; place it *after* your scrolling content. If using a scaffold that already draws an indicator, replace its indicator slot rather than drawing two. For reverse scrolling in a plain `Column`, pass `reverseDirection = true`. Use `positionAnimationSpec = snap()` for immediate tracking. Lazy list thumb size is an approximation of visible items, not their total pixel height. The indicator is decorative: accessibility and scrolling actions belong on the underlying list or pager.
+For a vertical pager, use `AdaptiveVerticalPageIndicator(pager)`. The modifier sizes the **overlay**, not the stroke itself. Place the indicator after the scrollable content in a bounded parent. If your scaffold already draws an indicator, replace the relevant indicator slot rather than drawing two.
 
-**视觉行为。** 方屏滚动轨迹 50dp，端头圆角，轨迹边缘距容器 2dp；沿用旧版直轨叠画效果，而非挪用圆屏的刻痕。分页显示最多六个槽位；更多页以小圆点、滑动窗口和随手势伸缩的选中胶囊表达，不会为每一页创建一个节点。空分页不画，单页一个点。无可滚内容时方屏滚动条不画；没有独立自动隐退计时器，需要自动隐退时请通过上层 Scaffold 控制。这个库只提供两个组件，不承诺整个 M3 系列在方屏上的适配。
+For reverse scrolling in a plain `Column`, pass `reverseDirection = true`. For immediate tracking, use `positionAnimationSpec = snap()`. Lazy-list thumb size estimates the visible item fraction rather than total pixel height. The indicator remains decorative; accessibility and scrolling actions belong to the underlying list or pager.
 
-### Build & try
+### Legacy rectangular appearance
 
-JDK 21, Android SDK platform 37.1, Gradle Wrapper 9.5.1。示例不要求设备是手表，可直接安装到普通 Android 手机。左右切换 12 个页面，上下滚动行；点 **Shape** 依次预览系统识别、矩形和圆形指示器。
+`AdaptiveScrollIndicator` retains the alpha33 flat track: a 50dp centerline, round caps, a 2dp setback from the logical end edge and an overlapping active/inactive stroke. Page indicators show at most six slots, using shrinking outer dots, a moving window and a selected capsule that stretches with swipes to represent additional pages. An empty pager draws nothing; a single page draws one dot. Non-scrollable content has no flat scroll indicator. There is no independent auto-hide timer; let the enclosing scaffold control visibility if needed.
+
+### Expressive rectangular appearance (0.1.1+)
+
+The optional `ExpressiveScrollIndicator` translates the current M3 curved three-segment renderer into a straight track. Its active capsule and inactive track segments have independent rounded ends and a 3dp gap. Short segments shrink and fade as the thumb approaches either edge, and disappear at that edge. It accepts the same four real scroll-state types and parameters and respects reduced motion. Both public methods delegate to native M3 on round devices.
+
+```kotlin
+import io.github.guoyujie666.wearsquare.ExpressiveScrollIndicator
+
+// In the same overlay slot as AdaptiveScrollIndicator:
+ExpressiveScrollIndicator(list)
+```
+
+This is a non-official design extension; `AdaptiveScrollIndicator` remains unchanged.
+
+## Build, download and try
+
+JDK 21, Android SDK platform 37.1, Gradle Wrapper 9.5.1. The demo works on regular Android phones as well as watches. Swipe between twelve pages and scroll each list. Use the upper-left shape control to preview Auto, Square and Round. Use the upper-right style control to compare Expressive and Legacy at the current list position.
 
 ```sh
 ./gradlew :indicator:testDebugUnitTest :indicator:assembleRelease :sample:assembleDebug
 adb install -r sample/build/outputs/apk/debug/sample-debug.apk
 ```
 
-源码与二进制采用 [Apache License 2.0](LICENSE)；改编来源见 [NOTICE](NOTICE)。
+Outputs: `indicator/build/outputs/aar/indicator-release.aar` and `sample/build/outputs/apk/debug/sample-debug.apk`. You can also download those artifacts from a successful [GitHub Actions build](https://github.com/guoyujie666/wear-compose-m3-square/actions). This does not imply publication to Maven or GitHub Releases.
 
+## Verification
 
-Repository: https://github.com/guoyujie666/wear-compose-m3-square
+The core library includes geometry tests and Compose/Robolectric rendering and gesture tests covering scroll state, RTL, pager boundaries, themes, round native delegation and the separate Expressive geometry. Physical rectangular-watch behavior still needs device verification; the library does not claim to adapt every M3 component to rectangular screens.
+
+## License
+
+Source and binaries are licensed under [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) and [upstream provenance](UPSTREAM.md) for AndroidX attribution and changes.
