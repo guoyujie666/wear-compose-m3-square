@@ -18,7 +18,21 @@ Wear Compose M3 在 1.0.0-alpha33 之后移除了非圆屏绘制。本项目只�
 
 ## 接入
 
-本库尚未发布到 Maven。**推荐直接复制 `indicator/` 模块**，在自己的 `settings.gradle.kts` 中加入 `include(":indicator")`，并在应用依赖中加入 `implementation(project(":indicator"))`。该模块使用 AGP 内置 Kotlin 与 Compose 编译插件；请参考根构建文件的版本配置。
+[0.1.1](https://repo.maven.apache.org/maven2/io/github/guoyujie666/wear-compose-m3-square/0.1.1/) 已可从 Maven Central 下载。AndroidX 依赖从 Google Maven 获取，本库从 Maven Central 获取：
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// app/build.gradle.kts
+dependencies {
+    implementation("io.github.guoyujie666:wear-compose-m3-square:0.1.1")
+}
+```
 
 如果使用本地 AAR，需显式声明传递依赖：
 
@@ -34,13 +48,7 @@ dependencies {
 
 最低 Android API 为 **26**。参考构建采用 Wear Compose **1.7.2** 与 Compose BOM **2026.12.00**，其他版本尚未验证兼容性。
 
-
-拟发布的 Maven Central 坐标为 `io.github.guoyujie666:wear-compose-m3-square:0.1.1`。
-待 Central 正式发布并验证可解析后，可使用以下依赖：
-```kotlin
-implementation("io.github.guoyujie666:wear-compose-m3-square:0.1.1")
-```
-发布前请继续使用上面的本地模块或 AAR。维护者本地暂存和手动上传的说明见 [PUBLISHING.md](PUBLISHING.md)。
+维护者请参阅[自动发布与试运行说明](PUBLISHING.md)。
 
 ## 用法
 

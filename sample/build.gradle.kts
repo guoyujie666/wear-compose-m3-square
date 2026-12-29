@@ -4,14 +4,14 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "io.github.guoyujie666.wearsquare.demo"
-        minSdk = 26; targetSdk = 35; versionCode = 2; versionName = "0.1.1"
+        minSdk = 26; targetSdk = 35; versionCode = 2; versionName = providers.gradleProperty("libraryVersion").get()
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
 }
 dependencies {
     if (providers.gradleProperty("useStagedMaven").orNull == "true") {
-        implementation("io.github.guoyujie666:wear-compose-m3-square:0.1.1")
+        implementation("io.github.guoyujie666:wear-compose-m3-square:" + providers.gradleProperty("libraryVersion").get())
     } else {
         implementation(project(":indicator"))
     }

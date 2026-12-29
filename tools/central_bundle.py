@@ -19,6 +19,15 @@ GROUP = "io.github.guoyujie666"
 ARTIFACT = "wear-compose-m3-square"
 
 
+VERSION = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
+
+
+def version_from(properties):
+    versions = re.findall(r"^libraryVersion=(.+)$", properties, re.M)
+    require(len(versions) == 1 and re.fullmatch(VERSION, versions[0]), "Invalid libraryVersion")
+    return versions[0]
+
+
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
@@ -82,7 +91,7 @@ def package(repository: Path, version: str, output: Path, signed: bool) -> None:
             asc = path.with_name(name + ".asc")
             require(asc.is_file() and not asc.is_symlink(), f"Missing detached signature {asc.name}")
             # Verify actual signatures against the signer's configured GPG keyring.
-            subprocess.run(["gpg", "--batch", "--verify", str(asc), str(path)], check=True)
+            subprocess.run(["gpg", "--batch", "--no-auto-key-retrieve", "--verify", str(asc), str(path)], check=True)
     else:
         require(not any((directory / (name + ".asc")).exists() for name in files),
                 "Staging has signatures; clean staging or choose --signed to avoid a mixed bundle")
@@ -105,7 +114,7 @@ def package(repository: Path, version: str, output: Path, signed: bool) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", type=Path, default=Path("build/central-staging"))
-    parser.add_argument("--version", default="0.1.1")
+    parser.add_argument("--version", default=version_from((Path(__file__).resolve().parents[1] / "gradle.properties").read_text()))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--signed", action="store_true", help="Require all five verified GPG signatures")
     args = parser.parse_args()

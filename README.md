@@ -18,7 +18,21 @@ Wear Compose M3 removed its non-round renderers after 1.0.0-alpha33. This projec
 
 ## Installation
 
-The library has not been published to Maven. **Recommended:** copy the `indicator/` module into your project, add `include(":indicator")` to `settings.gradle.kts`, and add `implementation(project(":indicator"))` to your app dependencies. The module uses AGP's built-in Kotlin and the Compose compiler plugin. Match the versions in the root build file.
+[Version 0.1.1](https://repo.maven.apache.org/maven2/io/github/guoyujie666/wear-compose-m3-square/0.1.1/) is available on Maven Central. Use Google Maven for AndroidX and Maven Central for the library:
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// app/build.gradle.kts
+dependencies {
+    implementation("io.github.guoyujie666:wear-compose-m3-square:0.1.1")
+}
+```
 
 For a local AAR, add the file and explicitly declare its transitive dependencies:
 
@@ -34,14 +48,7 @@ dependencies {
 
 Minimum Android API: **26**. The reference build uses Wear Compose **1.7.2** and the Compose BOM **2026.12.00**. Compatibility with other versions has not been established.
 
-
-Planned Maven Central coordinates: `io.github.guoyujie666:wear-compose-m3-square:0.1.1`.
-Once Central publication is verified, the Maven dependency will be:
-```kotlin
-implementation("io.github.guoyujie666:wear-compose-m3-square:0.1.1")
-```
-Until then, use the local module or AAR described above. Maintainer instructions
-for local staging and manual upload are in [PUBLISHING.md](PUBLISHING.md).
+Maintainers: see [release automation and dry runs](PUBLISHING.md).
 
 ## Usage
 

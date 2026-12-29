@@ -1,57 +1,46 @@
-# Preparing a Maven Central release
+# Publishing to Maven Central
 
-Coordinates: `io.github.guoyujie666:wear-compose-m3-square:0.1.1`. This repository is configured for **local staging only**. No Gradle task sends files to Sonatype; this keeps testing/building separate from the irreversible release action. Publishing requirements and manual upload instructions:
-[Central requirements](https://central.sonatype.org/publish/requirements/), [Portal upload](https://central.sonatype.org/publish/publish-portal-upload/).
+Coordinates: `io.github.guoyujie666:wear-compose-m3-square:0.1.1`. The maintainer submitted 0.1.1 via Central Portal, and its POM and AAR are now available from the public repository. Do not push a release tag to repeat that deployment. [Central Portal](https://central.sonatype.com/publishing/deployments) is authoritative for deployment state; Maven resolves artifacts from the repository, not the search index.
 
-## Validate an unsigned draft
+## Build and dry run (no credentials)
 
-From the repository root, using JDK 21, Android SDK 37.1 and Python 3:
+Every branch push and pull request runs **Check**. For the release rehearsal, open **Actions → Maven Central release → Run workflow**, select the intended branch or tag, and run it. A manual run never signs or publishes. It tests the library, stages its five Maven artifacts, builds the demo against that staged external dependency, and uploads an unsigned `central-draft` build artifact for inspection.
 
-```sh
-./gradlew :indicator:testDebugUnitTest :indicator:assembleRelease :sample:assembleDebug
-./gradlew :indicator:publishReleasePublicationToCentralStagingRepository
-./gradlew -PuseStagedMaven=true :sample:compileDebugKotlin
-python3 tools/central_bundle.py
-```
-
-The first publication stages the AGP release AAR, POM, Gradle module metadata,
-source JAR and API documentation JAR under `build/central-staging/io/github/guoyujie666/wear-compose-m3-square/0.1.1/`.
-The consumer command resolves **only** the staged Maven module from this repository,
-not the indicator project. The packaging script validates the files and computes
-checksums. Its **unsigned** ZIP is for inspection, not Central upload.
-
-## Sign before manually uploading
-
-Use an existing, verified OpenPGP key controlled by the authorized maintainer.
-Never commit or paste private keys, passphrases or publishing tokens in source.
-The default build does not require signing. Only an explicit `-PcentralSign=true`
-enables Gradle signing with either:
-
-* A locally configured GPG key and its normal secure pinentry flow (`useGpgCmd`).
-  Select the intended key through standard Gradle `signing.gnupg.*` settings in
-  your personal Gradle user-home properties, not in the project's checked-in files.
-* An ASCII-armored secret key injected securely as `MAVEN_SIGNING_KEY`, with
-  `MAVEN_SIGNING_PASSWORD` and optional `MAVEN_SIGNING_KEY_ID` supplied securely.
-  Import the corresponding public key into the local verification keyring.
-
-Use a fresh staging directory to avoid stale files from an older build. The following
-commands create a signed draft and verify each detached signature locally:
+Equivalent commands from the repository root (JDK 21, Android SDK 37.1, Python 3):
 
 ```sh
-./gradlew -PcentralSign=true :indicator:publishReleasePublicationToCentralStagingRepository
-python3 tools/central_bundle.py --signed
+python3 -m unittest discover -s tools -p 'test_*.py'
+./gradlew :indicator:testDebugUnitTest :indicator:publishReleasePublicationToCentralStagingRepository :sample:assembleDebug
+./gradlew -PuseStagedMaven=true :sample:assembleDebug
+python3 tools/central_bundle.py --output build/central/draft.zip
 ```
 
-If Gradle's signing implementation leaves a particular metadata file unsigned,
-create its detached ASCII-armored signature locally with the same authorized key,
-then run the validation again. The script rejects missing or invalid signatures.
-Ensure the matching public key is discoverable using a supported public keyserver
-as described in [Central's GPG guide](https://central.sonatype.org/publish/requirements/gpg/).
+## One-time maintainer setup
 
-The signed ZIP under `build/central/` may then be uploaded by the maintainer
-to the verified namespace in Central Portal. Wait for validation and review its
-contents before explicitly choosing to publish. Maven Central releases are immutable;
-do not publish a placeholder or an unverified artifact.
+1. Verify the group namespace in Central Portal. Generate a **Portal publishing user token**, not a GitHub or legacy OSSRH password.
+2. In repository **Settings → Environments**, create `maven-central`. Restrict its deployment tags to `v*` (no branches). Protect creation/update/deletion of release tags with a GitHub ruleset; require review of workflow/script changes to `main`. Enable environment reviewers if an extra approval before each real release is desired.
+3. Add these **environment secrets**, not plaintext variables or files:
 
-Only after publication and successful external resolution should users rely on
-`implementation("io.github.guoyujie666:wear-compose-m3-square:0.1.1")` from Maven Central.
+   | Secret | Value |
+   |---|---|
+   | `CENTRAL_TOKEN_USERNAME` | Token username generated by Central Portal |
+   | `CENTRAL_TOKEN_PASSWORD` | Password from the same Portal token pair |
+   | `MAVEN_SIGNING_KEY` | Complete multiline ASCII-armored private signing key |
+   | `MAVEN_SIGNING_PASSWORD` | Its passphrase |
+
+   Never put these values in Git, a workflow input, terminal history, a pull request, or chat. The workflow pins the expected **public** primary fingerprint in `tools/central_release.py`. For rotation, publish the new public key as required by [Central](https://central.sonatype.org/publish/requirements/gpg/), review the fingerprint change, and rotate the environment secrets together.
+
+## Publish a new version
+
+1. Bump `libraryVersion` in `gradle.properties` to the next stable `X.Y.Z`, update the README dependency examples, and merge the reviewed change into `main`. Wait for the checks (and optionally a manual rehearsal).
+2. From the intended tested commit on `main`, create and push a **new matching tag**. Example for a *future* 0.1.2 release:
+
+   ```sh
+   git tag -a v0.1.2 -m "Release 0.1.2"
+   git push origin refs/tags/v0.1.2
+   ```
+
+3. The release workflow requires tag/version equality, a commit reachable from `main`, and an unpublished coordinate. It re-runs CI without secrets, downloads the exact verified draft, verifies its checksums, and signs the AAR, POM, module metadata, sources and API JARs with an ephemeral GPG keyring in a separate runner. It checks for an existing artifact again, sends **one** signed ZIP via the [Central Publisher API](https://central.sonatype.org/publish/publish-portal-api/) with `publishingType=AUTOMATIC`, then polls the deployment ID until **PUBLISHED**. It does not create a GitHub Release or need GitHub write permissions.
+4. Confirm external resolution of the published version before announcing it. Publication is immutable. If validation fails, use the deployment ID in the log to view errors in Central Portal. If a response is lost or polling times out, **inspect the existing deployment**, not just the Maven index. Rerunning an old tag job deliberately cannot trigger a second upload. Only after confirming a previous publication failed or never existed should a maintainer consider a manually reviewed recovery.
+
+Local manual signing remains available: configure the project key with GnuPG, run `./gradlew -PcentralSign=true :indicator:publishReleasePublicationToCentralStagingRepository`, then `python3 tools/central_bundle.py --signed` to verify signatures and create the signed bundle. This does not upload anything.

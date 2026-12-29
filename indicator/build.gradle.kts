@@ -5,7 +5,7 @@ plugins {
     signing
 }
 group = "io.github.guoyujie666"
-version = "0.1.1"
+version = providers.gradleProperty("libraryVersion").get()
 android {
     namespace = "io.github.guoyujie666.wearsquare"
     compileSdk { version = release(37) { minorApiLevel = 1 } }

@@ -1,0 +1,67 @@
+name: Maven Central release
+on:
+  push:
+    tags: ['v*']
+  # An explicitly selected branch/tag is tested, but is NEVER signed or uploaded.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-central-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted && !github.event.forced)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release version and tag provenance
+        run: |
+          python3 tools/central_release.py version
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            python3 tools/central_release.py check-tag
+            git merge-base --is-ancestor HEAD refs/remotes/origin/main
+            python3 tools/central_release.py preflight
+          fi
+
+  verify:
+    needs: gate
+    uses: ./.github/workflows/check.yml
+    # No environment, no inherited secrets.
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'guoyujie666/wear-compose-m3-square'
+    environment: maven-central
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Guard against duplicate deployments on replay
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo "::error::Replayed runs must not create a second deployment. Inspect Central Portal."
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: central-draft
+          path: build/central
+      - name: Sign the exact five files tested by verify
+        env:
+          MAVEN_SIGNING_KEY: ${{ secrets.MAVEN_SIGNING_KEY }}
+          MAVEN_SIGNING_PASSWORD: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
+        run: python3 tools/central_release.py sign
+      - name: Upload once and wait for PUBLISHED
+        env:
+          CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+        run: python3 tools/central_release.py publish
