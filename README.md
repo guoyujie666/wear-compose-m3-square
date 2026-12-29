@@ -50,6 +50,11 @@ Minimum Android API: **26**. The reference build uses Wear Compose **1.7.2** and
 
 Maintainers: see [release automation and dry runs](PUBLISHING.md).
 
+### Development version
+
+0.1.2 is **not yet published**. The source and demo on main can be built
+locally; the Maven coordinate above is the published 0.1.1 release.
+
 ## Usage
 
 ```kotlin
@@ -95,9 +100,37 @@ ExpressiveScrollIndicator(list)
 
 This is a non-official design extension; `AdaptiveScrollIndicator` remains unchanged.
 
+### Adaptive bottom-edge action (0.1.2 development)
+
+Use `AdaptiveEdgeButton` in the native `ScreenScaffold` edge-button slot,
+and pass its provided padding to the scrolling list. On square screens the
+button hugs the bottom with 4dp side insets, asymmetric round corners and
+separate content/container fades as space opens at the end of the list.
+The four native `EdgeButtonSize` sizes, button colors, enabled state, border,
+interaction source and ripple are supported. Round screens delegate to the
+native EdgeButton. This is our independent rectangular adaptation.
+
+```kotlin
+val list = rememberTransformingLazyColumnState()
+ScreenScaffold(
+    scrollState = list,
+    scrollIndicator = { ExpressiveScrollIndicator(list) },
+    edgeButton = {
+        AdaptiveEdgeButton(onClick = { /* complete action */ }) { Text("Done") }
+    },
+) { padding ->
+    TransformingLazyColumn(state = list, contentPadding = padding) {
+        items(20) { Text("Item $it") }
+    }
+}
+```
+
+Avoid a fixed height around the slot: ScreenScaffold uses the button's intrinsic
+height to reserve list padding and continuously determines its available height.
+
 ## Build, download and try
 
-JDK 21, Android SDK platform 37.1, Gradle Wrapper 9.5.1. The demo works on regular Android phones as well as watches. Swipe between twelve pages and scroll each list. Use the upper-left shape control to preview Auto, Square and Round. Use the upper-right style control to compare Expressive and Legacy at the current list position.
+JDK 21, Android SDK platform 37.1, Gradle Wrapper 9.5.1. The demo keeps its comparison controls inside system safe insets on phones and watches. The demo works on regular Android phones as well as watches. Swipe between twelve pages, scroll to the final list item to reveal the edge action, and tap it. The four standard button heights cycle across pages. Use the upper-left shape control to preview Auto, Square and Round. Use the upper-right style control to compare Expressive and Legacy at the current list position.
 
 ```sh
 ./gradlew :indicator:testDebugUnitTest :indicator:assembleRelease :sample:assembleDebug

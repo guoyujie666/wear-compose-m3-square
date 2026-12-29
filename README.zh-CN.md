@@ -50,6 +50,10 @@ dependencies {
 
 维护者请参阅[自动发布与试运行说明](PUBLISHING.md)。
 
+### 开发版本
+
+0.1.2 **尚未发布**。可从源码构建开发版及示例，以上 Maven 坐标仍指向已发布的 0.1.1。
+
 ## 用法
 
 ```kotlin
@@ -95,9 +99,35 @@ ExpressiveScrollIndicator(list)
 
 这是本库的非官方设计扩展；原版 `AdaptiveScrollIndicator` 不变。
 
+### 自适应底边主操作按钮（0.1.2 开发版）
+
+`AdaptiveEdgeButton` 可直接放在原生 `ScreenScaffold` 的 `edgeButton`
+插槽中，并把脚手架传入的 padding 传给列表。方屏保留左右各 4dp 的
+间距及上大下小的圆角，容器与内容分别随列表末尾的剩余空间渐显或渐隐。
+支持原生四种 `EdgeButtonSize`、按钮主题色、禁用状态、描边、交互源与涟漪。
+圆屏完全委托原生 EdgeButton，方屏样式为本库独立改编。
+
+```kotlin
+val list = rememberTransformingLazyColumnState()
+ScreenScaffold(
+    scrollState = list,
+    scrollIndicator = { ExpressiveScrollIndicator(list) },
+    edgeButton = {
+        AdaptiveEdgeButton(onClick = { /* 完成操作 */ }) { Text("完成") }
+    },
+) { padding ->
+    TransformingLazyColumn(state = list, contentPadding = padding) {
+        items(20) { Text("第 $it 项") }
+    }
+}
+```
+
+请勿为插槽套上固定高度：脚手架根据按钮固有高度预留列表尾部空间，
+再随实际剩余空间调整按钮高度。
+
 ## 构建、下载与体验
 
-需要 JDK 21、Android SDK 平台 37.1 和 Gradle Wrapper 9.5.1。示例既可装在手表，也可安装到普通 Android 手机。左右切换十二个页面，上下滚动列表；点顶部左侧的形状按钮可在 Auto、Square、Round 间切换，点右侧样式按钮可在当前滚动位置比较 Expressive 与 Legacy。
+需要 JDK 21、Android SDK 平台 37.1 和 Gradle Wrapper 9.5.1。示例既可装在手表，也可安装到普通 Android 手机。左右切换十二个页面，滚动到列表末尾显示底边按钮，并可点击；四种标准尺寸随页面循环切换。手机与手表的切换器均避让系统安全区。点顶部左侧的形状按钮可在 Auto、Square、Round 间切换，点右侧样式按钮可在当前滚动位置比较 Expressive 与 Legacy。
 
 ```sh
 ./gradlew :indicator:testDebugUnitTest :indicator:assembleRelease :sample:assembleDebug

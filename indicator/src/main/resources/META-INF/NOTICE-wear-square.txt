@@ -17,3 +17,8 @@ ExpressiveScrollIndicator.kt is additionally adapted from the three-segment
 curved ScrollIndicator.kt in AndroidX Wear Compose M3 1.7.2, Copyright 2024
 The Android Open Source Project, licensed under Apache 2.0. Its segmented
 geometry is translated to a standalone straight track, with round delegation.
+
+AdaptiveEdgeButton.kt is adapted from EdgeButton.kt in AndroidX Wear Compose M3
+1.7.2, Copyright 2024 The Android Open Source Project, licensed under Apache 2.0.
+The circular geometry is replaced by a rectangular edge treatment, with
+native round delegation and the same intrinsic-size and height-fade protocol.

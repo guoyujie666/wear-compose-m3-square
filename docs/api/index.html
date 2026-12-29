@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wear Compose M3 Square API 0.1.1</title>
+<title>Wear Compose M3 Square API 0.1.2 (development)</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 20px}code,pre{font-family:ui-monospace,monospace}pre{overflow:auto;background:#eee;color:#222;padding:12px;border-radius:8px}dt{font-weight:bold}a{color:#2673bc}@media(prefers-color-scheme:dark){body{color:#ddd;background:#151515}a{color:#9bc8f6}}</style>
 </head><body>
-<h1>Wear Compose M3 Square 0.1.1</h1>
+<h1>Wear Compose M3 Square 0.1.2 (development)</h1>
 <p>Kotlin Compose API in package <code>io.github.guoyujie666.wearsquare</code>. All indicators draw a decorative full-parent overlay; place them after scrollable content or in the corresponding screen scaffold indicator slot. No separate accessibility or touch actions are added.</p>
 <h2>ScreenShape</h2>
 <dl><dt>Auto</dt><dd>Follow the device configuration's round-screen flag.</dd><dt>Round</dt><dd>Force delegation to native Wear M3 for a round display.</dd><dt>Rectangular</dt><dd>Force the rectangular implementation, including on a round display.</dd></dl>
@@ -30,6 +30,22 @@
         ScrollIndicatorDefaults.PositionAnimationSpec
 )</pre>
 <p>Adaptive draws the original continuous, overlaid rectangular track. Expressive draws separate rounded segments with 3dp gaps and shrinking/fading endpoint dots, and respects reduced motion. Both use current native M3 on round devices. Non-scrollable rectangular content hides the indicator. The lazy-list thumb uses an estimate of visible item fractions. Pass <code>snap()</code> for immediate position changes.</p>
+<h2>Adaptive edge button</h2>
+<pre>@Composable fun AdaptiveEdgeButton(
+    onClick: () -&gt; Unit,
+    modifier: Modifier = Modifier,
+    shape: ScreenShape = ScreenShape.Auto,
+    buttonSize: EdgeButtonSize = EdgeButtonSize.Small,
+    enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    border: BorderStroke? = null,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -&gt; Unit
+)</pre>
+<p>Use in the native ScreenScaffold edgeButton slot, pass scaffold padding into the list,
+and keep the intrinsic height unmodified. Rectangular buttons adapt available height,
+container/content fades, shape, and the native four size choices. Round screens use
+native EdgeButton. The rectangular adaptation is not an AndroidX component.</p>
 <h2>Pager indicators</h2>
 <pre>@Composable fun AdaptiveHorizontalPageIndicator(
     state: PagerState,

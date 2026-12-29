@@ -30,3 +30,15 @@ The angular partition, round caps, stroke+gap inset, and
 fading small circles are translated into linear coordinates with bounds protection.
 The state adapters, theme defaults, and native round delegation are reused.
 This is not a restored official flat variant from 1.7.2.
+
+## Adaptive edge action (0.1.2)
+
+`AdaptiveEdgeButton.kt` adapts the size/intrinsic layout, separate container and
+content easing (4–30dp and 30–38dp), content alignment, typography configuration,
+and interaction pattern in `EdgeButton.kt` from the same Wear Compose M3 1.7.2
+source JAR (SHA-256 above; Copyright 2024 The Android Open Source Project).
+The ellipse and circle-intersection geometry are replaced with bounded, shallow
+side insets, asymmetric rounded corners and stable content layout while the
+native ScreenScaffold drives the available height. The original upstream round
+EdgeButton remains the round implementation. This is an independent adaptation,
+not an upstream square EdgeButton.

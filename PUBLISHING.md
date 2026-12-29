@@ -1,6 +1,6 @@
 # Publishing to Maven Central
 
-Coordinates: `io.github.guoyujie666:wear-compose-m3-square:0.1.1`. The maintainer submitted 0.1.1 via Central Portal, and its POM and AAR are now available from the public repository. Do not push a release tag to repeat that deployment. [Central Portal](https://central.sonatype.com/publishing/deployments) is authoritative for deployment state; Maven resolves artifacts from the repository, not the search index.
+Coordinates: `io.github.guoyujie666:wear-compose-m3-square:0.1.1`. The maintainer submitted 0.1.1 via Central Portal, and its POM and AAR are now available from the public repository. Do not push a release tag to repeat that deployment. Development version 0.1.2 is not published. [Central Portal](https://central.sonatype.com/publishing/deployments) is authoritative for deployment state; Maven resolves artifacts from the repository, not the search index.
 
 ## Build and dry run (no credentials)
 
@@ -10,7 +10,7 @@ Equivalent commands from the repository root (JDK 21, Android SDK 37.1, Python 3
 
 ```sh
 python3 -m unittest discover -s tools -p 'test_*.py'
-./gradlew :indicator:testDebugUnitTest :indicator:publishReleasePublicationToCentralStagingRepository :sample:assembleDebug
+./gradlew :indicator:testDebugUnitTest :sample:testDebugUnitTest :indicator:publishReleasePublicationToCentralStagingRepository :sample:assembleDebug
 ./gradlew -PuseStagedMaven=true :sample:assembleDebug
 python3 tools/central_bundle.py --output build/central/draft.zip
 ```
@@ -32,7 +32,7 @@ python3 tools/central_bundle.py --output build/central/draft.zip
 
 ## Publish a new version
 
-1. Bump `libraryVersion` in `gradle.properties` to the next stable `X.Y.Z`, update the README dependency examples, and merge the reviewed change into `main`. Wait for the checks (and optionally a manual rehearsal).
+1. Check `libraryVersion` in `gradle.properties` is set to the next stable `X.Y.Z`, update the README dependency examples, and merge the reviewed change into `main`. Wait for the checks (and optionally a manual rehearsal).
 2. From the intended tested commit on `main`, create and push a **new matching tag**. Example for a *future* 0.1.2 release:
 
    ```sh
